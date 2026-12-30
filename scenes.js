@@ -21,7 +21,61 @@ function makeRenderer(canvas,alpha){
 }
 const ease=(a,b,t)=>{t=Math.min(1,Math.max(0,(t-a)/(b-a)));return t*t*t*(t*(6*t-15)+10)};
 
-function DoorScene(canvas){
+// The products in the entrance aisle: jars, bottles, tins, bags and boxes in soft colours, each with a real logo on its label.
+function Goods(world,glyph){
+  const SOFT=[[0xeba58a,0x9a4f38],[0xb3c79a,0x5a6f40],[0xf0c766,0x9c6f22],[0x9cc4d6,0x3f6c80],[0xc3aee0,0x6b5490],[0xeba6b4,0x96485c],[0xe2c39a,0x80582f]];
+  const lathe=p=>new T3.LatheGeometry(p.map(q=>new T3.Vector2(...q)),32), cyl=(r,h,y,x=0)=>new T3.CylinderGeometry(r,r,h,28).translate(x,y,0);
+  const block=(d,h,w,r)=>{const q=new T3.Shape(),x=d/2-r,z=w/2-r;q.absarc(x,z,r,0,Math.PI/2);q.absarc(-x,z,r,Math.PI/2,Math.PI);q.absarc(-x,-z,r,Math.PI,Math.PI*1.5);q.absarc(x,-z,r,Math.PI*1.5,Math.PI*2);return new T3.ExtrudeGeometry(q,{depth:h,bevelEnabled:false,curveSegments:6}).rotateX(-Math.PI/2)};
+  const round=(r,h,y)=>new T3.CylinderGeometry(r+.002,r+.002,h,20,1,true,Math.PI/2-h/r/2,h/r).translate(0,y,0), flat=(x,h,y)=>new T3.PlaneGeometry(h,h).rotateY(Math.PI/2).translate(x,y,0);
+  const bag=block(.2,.42,.29,.045);{const p=bag.attributes.position;for(let i=0;i<p.count;i++){const k=p.getY(i)/.42;p.setX(i,p.getX(i)*(1-.72*k*k));}bag.computeVertexNormals()}
+  const lean=flat(0,.19,0).rotateZ(.13).translate(.0965,.17,0);
+  // width on the shelf, body, trim, label
+  const KIND=[
+    [.31,[lathe([[0,0],[.13,0],[.148,.012],[.153,.035],[.153,.27],[.145,.305],[.118,.33],[.112,.345],[0,.345]])],[cyl(.124,.07,.375)],round(.153,.2,.155)],
+    [.25,[lathe([[0,0],[.105,0],[.118,.01],[.122,.03],[.122,.29],[.112,.33],[.08,.355],[.04,.365],[0,.365]])],[cyl(.042,.045,.385),cyl(.013,.06,.435),new T3.BoxGeometry(.12,.026,.034).translate(.035,.47,0)],round(.122,.18,.165)],
+    [.35,[cyl(.168,.23,.115)],[cyl(.174,.055,.255)],round(.168,.185,.118)],
+    [.32,[bag],[new T3.BoxGeometry(.07,.035,.3).translate(0,.415,0)],lean],
+    [.31,[block(.26,.36,.28,.018)],[block(.275,.075,.295,.018).translate(0,.355,0)],flat(.1315,.21,.175)]];
+  // Every label on one sheet: the logo on its brand colour, the name underneath
+  const C=13,RW=Math.ceil(TOOLS.length/C),P=160;
+  const sheet=canvasTex(C*P,RW*P,g=>TOOLS.forEach((t,n)=>{
+    const x=n%C*P,y=(n/C|0)*P,q=glyph(t);g.fillStyle='#fffaf0';g.fillRect(x,y,P,P);g.fillStyle=t.color;g.fillRect(x+7,y+7,P-14,106);
+    g.textAlign='center';g.textBaseline='middle';
+    if(q.img){const k=Math.min(118/q.img.naturalWidth,78/q.img.naturalHeight),w=q.img.naturalWidth*k,h=q.img.naturalHeight*k;g.drawImage(q.img,x+(P-w)/2,y+60-h/2,w,h)}
+    else{g.fillStyle=inkOn(t.color);g.font='600 74px Geist, Helvetica, Arial, sans-serif';g.fillText(q.ch,x+P/2,y+64)}
+    g.fillStyle='#33261c';g.font='600 25px Geist, Helvetica, Arial, sans-serif';g.fillText(t.name,x+P/2,y+136,P-16);
+  }));
+  const paper=std(0xffffff,.75,0,{map:sheet,envMapIntensity:.35});
+  paper.onBeforeCompile=o=>{o.vertexShader=o.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 tile;').replace('#include <uv_vertex>',`#include <uv_vertex>\nvMapUv=(uv+tile)/vec2(${C}.,${RW}.);`)};
+  const skin=std(0xffffff,.42,0,{envMapIntensity:.45}), cap=std(0xffffff,.5,0,{envMapIntensity:.4});
+  const shade=new T3.MeshBasicMaterial({transparent:true,depthWrite:false,map:canvasTex(64,64,(g,w)=>{const q=g.createRadialGradient(w/2,w/2,8,w/2,w/2,w/2);q.addColorStop(0,'rgba(60,40,25,.5)');q.addColorStop(1,'rgba(60,40,25,0)');g.fillStyle=q;g.fillRect(0,0,w,w)})});
+  const put=KIND.map(()=>[]);
+  return {
+    fill(s,y){
+      let last=-1;
+      for(let z=-3.29;z>-21.4;){
+        let n;do n=Math.random()*TOOLS.length|0;while(n%5===last);last=n%5;
+        let w=KIND[last][0]+.025;
+        for(let c=1+(Math.random()*3|0);c;c--){
+          const post=-3.25-Math.floor((-3.25-z)/2.64+1)*2.64;if(z-w<post+.02){if(z-.275<post+.02){z=post-.03;break}n=1+5*(Math.random()*30|0);last=1;w=.275;c=1} // a slim bottle fills the end of a section
+          put[last].push({x:s*(2.55+Math.random()*.02),y,z:z-w/2,r:(s>0?Math.PI:0)+s*(last>2?.1:.36)+(Math.random()-.5)*.14,n});z-=w;
+        }
+        z-=.03+Math.random()*.04;
+      }
+    },
+    done(){
+      const M=new T3.Matrix4(),Q=new T3.Quaternion(),up=new T3.Vector3(0,1,0),one=new T3.Vector3(1,1,1),K=new T3.Color();
+      KIND.forEach(([w,body,trim,label],k)=>{
+        const L=put[k],add=(geo,mat,tint,lift=0)=>{const m=new T3.InstancedMesh(geo,mat,L.length);L.forEach((p,i)=>{m.setMatrixAt(i,M.compose(new T3.Vector3(p.x,p.y+lift,p.z),Q.setFromAxisAngle(up,p.r),one));if(tint!=null)m.setColorAt(i,K.setHex(SOFT[p.n%7][tint]))});m.frustumCulled=false;m.receiveShadow=true;world.add(m)};
+        body.forEach(b=>add(b,skin,0));trim.forEach(b=>add(b,cap,1));
+        label.setAttribute('tile',new T3.InstancedBufferAttribute(new Float32Array(L.flatMap(p=>[p.n%C,RW-1-(p.n/C|0)])),2));add(label,paper);
+        add(new T3.PlaneGeometry(w*1.35,w*1.35).rotateX(-Math.PI/2),shade,null,.002);
+      });
+    }
+  };
+}
+
+function DoorScene(canvas,glyph){
   const R=makeRenderer(canvas,false), scene=new T3.Scene(), cam=new T3.PerspectiveCamera(46,1,.05,60);
   scene.background=new T3.Color(0x050607);scene.environment=studio(R,.35);
   const world=new T3.Group();scene.add(world);
@@ -68,28 +122,21 @@ function DoorScene(canvas){
   };
   world.add(makeLeaf(-1),makeLeaf(1));
 
-  // Inside: a bright aisle of boxed software
+  // Inside: a bright aisle of software, packaged like things for the home
   box(world,std(0xf2f3f4,.9,0,{emissive:0xffffff,emissiveIntensity:.3}),0,4.1,-12,11,.1,24);box(world,wall,0,2,-24,11,4.2,.1);
   for(const s of [-1,1]) box(world,wall,s*5.4,2,-12,.1,4.2,24);
   for(const x of [-1.15,1.15]) for(let i=0;i<5;i++) box(world,glow,x,4.03,-2.6-i*4.4,.22,.03,3.7);
-  const cols=TOOLS.map(t=>new T3.Color(t.color)), put=[], M=new T3.Matrix4(), Q=new T3.Quaternion();
+  const goods=Goods(world,glyph);
   for(const s of [-1,1]){
     box(world,white,s*3.12,1.35,-12.5,.06,2.7,18.6);box(world,white,s*2.72,.08,-12.5,.8,.16,18.6);
     for(let k=0;k<4;k++){
       const y=.2+k*.64;box(world,white,s*2.72,y,-12.5,.78,.035,18.6,true);
       box(world,steel,s*2.325,y,-12.5,.012,.055,18.6);box(world,glow,s*2.36,y-.024,-12.5,.02,.008,18.6);
-      for(let z=-3.4;z>-21.6;){
-        const w=.3+Math.random()*.06,h=.42+Math.random()*.08,n=1+(Math.random()*3|0),c=cols[Math.random()*cols.length|0];
-        for(let i=0;i<n&&z>-21.7;i++){put.push([s*(2.5+Math.random()*.03),y+.018+h/2,z-w/2,.16,h,w,c]);z-=w+.012}
-        z-=.03;
-      }
+      goods.fill(s,y+.018);
     }
     for(let i=0;i<8;i++) box(world,white,s*2.72,1.35,-3.25-i*2.64,.8,2.7,.025);
   }
-  const label=canvasTex(256,360,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.16)';g.fillRect(0,h*.8,w,h*.2);g.fillStyle='rgba(0,0,0,.55)';g.beginPath();g.arc(w/2,h*.36,48,0,7);g.fill();g.fillRect(w*.2,h*.6,w*.6,16);g.fillRect(w*.3,h*.68,w*.4,8)});
-  const goods=new T3.InstancedMesh(geo,std(0xffffff,.5,0,{map:label,envMapIntensity:.6}),put.length);
-  put.forEach((p,i)=>{goods.setMatrixAt(i,M.compose(new T3.Vector3(p[0],p[1],p[2]),Q,new T3.Vector3(p[3],p[4],p[5])));goods.setColorAt(i,p[6])});
-  goods.receiveShadow=true;world.add(goods);
+  goods.done();
 
   // A mirrored copy under a part-clear floor gives a true polished reflection
   const mirror=world.clone();mirror.scale.y=-1;mirror.traverse(o=>{o.castShadow=false;o.receiveShadow=false});scene.add(mirror);
