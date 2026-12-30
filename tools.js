@@ -152,6 +152,8 @@ formlabs|Formlabs|#f8faff||hardware|3D printing|formlabs.com|3|3|sml|3|Q|1|Profe
 bostondynamics|Boston Dynamics|#f7f9fb||hardware|Robotics|bostondynamics.com|3|1|l|4|Q|3|Robots for inspection and warehouse work|Checks plants and unloads trucks|Not sold for home use|A major purchase, so start with one site
 tulip|Tulip|#01263e||hardware,operations|Factory apps|tulip.co|3|2|ml|3|T|2|Build apps that guide and track factory work|Cuts mistakes and records every step|Helps consumer goods makers track quality|Someone must build and own the apps
 hadrian|Hadrian|#0c2340||hardware|Manufacturing|hadrian.co|3|1|l|4|Q|2|Automated factories making precision metal parts|Built for aerospace and defense suppliers|Not for consumer products|Best for ongoing programs, not single parts
+solvd|Solvd|#ffffff||developers,it|AI development|solvd.com|3|3|l|4|Q|3|Engineers who build custom AI and software for you|Turns a stalled AI pilot into a working product|Builds shopping, search and support features for big brands|A services firm, not an app; agree on scope first
+eightam|8am|#fff6f1||finance,operations|Payments,Practice management|8am.com|2|3|sm|2|Q|2|Payments and case tools for law and accounting firms|Bills business clients and tracks each matter|Handles injury, immigration and other personal cases|Made for professional firms; pick the product that fits
 `.trim().split('\n').map(l => {
   const [id,name,color,icon,roles,jobs,site,b,c,sizes,cost,entry,setup,what,whyB,whyC,watch] = l.split('|');
   return {id,name,color,icon,roles:roles.split(','),jobs:jobs.split(','),site,b:+b,c:+c,sizes,cost:+cost,entry,setup:+setup,what,whyB,whyC,watch};
@@ -312,6 +314,8 @@ creatoriq|89552||||
 floqast|188371|||3500|3,500+ companies
 hadrian|458689||||
 zestai|520197||||
+solvd|||||
+eightam|307984|26e4|260,000+ professionals||
 `.trim().split('\n').map(l => l.split('|'));
 for (const [id,rank,people,peopleTxt,firms,firmsTxt] of SIZES) Object.assign(TOOLS.find(t => t.id === id), {rank:+rank,people:+people,peopleTxt,firms:+firms,firmsTxt});
 
@@ -442,4 +446,6 @@ tapcart|l|Santa Monica
 hadrian|l|Torrance
 gumgum|l|Santa Monica
 zestai|l|Burbank
+solvd|s|Walnut Creek
+eightam|a|Austin
 `.trim().split('\n').forEach(l => {const [id,place,where] = l.split('|');Object.assign(TOOLS.find(t => t.id === id), {place,where})});

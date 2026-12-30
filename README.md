@@ -19,7 +19,7 @@ It works in two directions:
 
 ## What's on the Shelves
 
-There are 150 tools. I handpicked many of them from companies I know and have researched, looking for ones breaking into the space in an innovative way.
+There are 152 tools. I handpicked many of them from companies I know and have researched, looking for ones breaking into the space in an innovative way.
 
 I drew from tech hubs including New York, Austin, San Francisco, Chicago, Boston, Seattle, Los Angeles and Israel.
 
