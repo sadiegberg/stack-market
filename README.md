@@ -2,6 +2,8 @@
 
 **A store for software. Walk in, browse the aisles, fill a basket and compare what you picked.**
 
+**[Visit the store](https://sadiegberg.github.io/stack-market/)**
+
 ![Shelves of software boxes, with filters above them](docs/shelves.jpg)
 
 ## Why I Made It
@@ -50,7 +52,7 @@ There are no sponsored listings today.
 
 ## Run It Yourself
 
-There's nothing to install. Download the project and open `index.html` in a browser. You'll need an internet connection for the 3D scenes and the font.
+The easiest way in is the [live store](https://sadiegberg.github.io/stack-market/). To run your own copy, there's nothing to install: download the project and open `index.html` in a browser. You'll need an internet connection for the 3D scenes and the font.
 
 | File | What's in it |
 |---|---|
