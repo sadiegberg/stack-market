@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stack Market</title>
+<meta name="claude:search" content="A software store for marketing, sales, finance, IT, design, developer, operations and hardware teams. Glass double doors open into a white 3D store; shoppers pick an aisle, filter by B2B or B2C, company size and job, then drop boxed tools into a realistic wire grocery basket and compare them side by side. A software directory, buying guide and comparison tool.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#0b0c0e;--mute:#565b63;--line:#d9dce0;--soft:#f1f2f4;--hot:#ff4a1c;--deep:#c42f08}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);color-scheme:light;font:16px/1.5 Geist,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:600;letter-spacing:-.035em;line-height:1.05;text-wrap:balance}
+h2{font-size:clamp(32px,4vw,48px)}
+a{color:inherit}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.wrap{width:min(1240px,100% - 32px);margin-inline:auto}
+.btn{min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--ink);background:#fff;font-weight:500}
+.btn:hover{background:var(--soft)}.btn.main{background:var(--ink);color:#fff}.btn.main:hover{background:#2b2e33}
+.btn:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+
+/* Entrance */
+#doors{position:fixed;inset:0;z-index:50;background:#050607;color:#fff}
+#doors canvas{width:100%;height:100%;display:block}
+#doors::after{content:"";position:absolute;inset:0;background:#fff;opacity:var(--white,0);pointer-events:none}
+#doors p{position:absolute;inset:auto 0 48%;text-align:center;color:#b9bec6}
+#skip{position:absolute;right:20px;bottom:20px;z-index:1;background:rgba(5,6,7,.72);color:#fff;border-color:#8b9097}
+#skip:hover{background:#2b2e33}
+body.shut{overflow:hidden}
+
+/* Header */
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.logo{font-weight:600;font-size:20px;letter-spacing:-.03em;text-decoration:none;white-space:nowrap}
+#q{flex:1;max-width:460px;margin-left:auto;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--soft);font-size:16px}
+#cart{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border-radius:6px;background:var(--ink);color:#fff;text-decoration:none;font-weight:500;white-space:nowrap}
+#cart svg{width:22px;height:22px;flex:none}#cart b{font-weight:600;font-variant-numeric:tabular-nums}
+#cart.bump{animation:bump .35s}@keyframes bump{40%{transform:scale(1.1);background:var(--hot)}}
+
+/* Store front */
+.hero{position:relative;height:clamp(400px,60vh,600px);overflow:hidden;background:linear-gradient(#fff,#dfe2e5)}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slab{position:absolute;left:50%;top:0;transform:translateX(-50%);width:min(720px,100% - 32px);padding-top:clamp(34px,7vh,72px)}
+.slab::before,.slab::after{content:"";position:absolute;top:0;height:clamp(34px,7vh,72px);width:4px;background:linear-gradient(90deg,#7d8288,#f5f6f7 45%,#6f747a)}
+.slab::before{left:14%}.slab::after{right:14%}
+.slab div{background:linear-gradient(#17191c,#08090a);color:#fff;padding:clamp(22px,3.2vw,38px) clamp(20px,4vw,48px);text-align:center;border-radius:3px;box-shadow:inset 0 1px 0 #4a4e55,0 30px 50px -18px rgba(10,12,16,.5)}
+h1{font-size:clamp(32px,4.6vw,52px)}
+.slab p{margin-top:12px;color:#c9cdd3;font-size:17px}
+.aisles{position:relative;z-index:2;margin-top:-44px;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));background:#fff;border:1px solid var(--ink);border-radius:6px;overflow:hidden}
+.aisles button{min-height:88px;padding:14px;border:0;border-right:1px solid var(--line);background:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;font-weight:600;font-size:17px;line-height:1.15;letter-spacing:-.015em}
+.aisles button:last-child{border:0}.aisles button:hover{background:var(--soft)}
+.aisles small{font-size:14px;font-weight:400;color:var(--mute);letter-spacing:0}
+.aisles [aria-pressed=true]{background:var(--hot);color:#0b0c0e}.aisles [aria-pressed=true] small{color:#0b0c0e}
+
+/* Filters */
+.filters{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:end;justify-content:center;padding-block:32px 28px}
+fieldset{border:0;margin:0;padding:0}legend,.lab{padding:0;margin-bottom:8px;font-size:14px;color:var(--mute);display:block}
+.seg{display:flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg label{position:relative;border-right:1px solid var(--line)}.seg label:last-child{border:0}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:44px;padding:0 15px;font-weight:500;white-space:nowrap}
+.seg input:checked+span{background:var(--ink);color:#fff}.seg input:focus-visible+span{outline:3px solid var(--hot);outline-offset:-3px}
+select{height:46px;padding:0 38px 0 14px;border:1px solid var(--ink);border-radius:6px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230b0c0e' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center;appearance:none;max-width:100%}
+.filters legend,.filters .lab{width:100%;text-align:center}.clear{flex:0 0 100%;text-align:center}.clear .btn{min-height:34px;padding:0 12px;font-size:14px}
+.check{display:flex;align-items:center;gap:10px;min-height:46px;font-weight:500;cursor:pointer}.check input{width:22px;height:22px;accent-color:var(--ink)}
+.head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between;padding-block:20px 6px;border-top:1px solid var(--line)}
+.head p{color:var(--mute);margin-top:8px}
+
+/* Shelves */
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(204px,1fr));row-gap:8px}
+.item{display:flex;flex-direction:column}
+.bay{height:216px;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(#fff 30%,#e9ebee);position:relative}
+.pack{position:relative;width:170px;height:170px;padding:0;border:0;background:var(--c);color:var(--k);border-radius:3px 3px 1px 1px;transition:transform .25s;cursor:grab;touch-action:manipulation;text-align:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1),inset 0 2px 0 rgba(255,255,255,.3),0 0 14px rgba(10,12,16,.2)}
+.pack::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,rgba(255,255,255,.26),transparent 32%,transparent 70%,rgba(0,0,0,.14))}
+.item:hover .pack{transform:translateY(-8px)}
+.pack i{position:absolute;inset:20px 0 auto;font-style:normal;font-size:64px;line-height:64px;font-weight:600}
+.pack .pic{height:64px;background:center/contain no-repeat;margin-inline:48px}.pack .pic.wide{margin-inline:20px;top:36px}.pack .wide+b{display:none}
+.pack b{position:absolute;inset:92px 8px auto;font-size:18px;line-height:1.1;font-weight:600;letter-spacing:-.02em}
+.pack span{position:absolute;inset:auto 0 0;padding:9px 5px;font-size:13px;line-height:1.2;background:rgba(0,0,0,.14)}
+.dropshade{position:absolute;bottom:0;left:50%;width:206px;height:12px;margin-left:-103px;background:radial-gradient(closest-side,rgba(0,0,0,.5),transparent)}
+.lip{height:20px;background:linear-gradient(#fff,#c3c8cd 18%,#eceef0 50%,#9aa0a7);box-shadow:0 12px 16px -8px rgba(10,12,16,.35);position:relative}
+.wall{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:22px}
+.rack{display:flex;flex-direction:column;border-inline:3px solid #aeb4ba;border-left-width:0;background:linear-gradient(#f4f5f6,#e3e6e9)}
+.rack:first-child,.rack:nth-child(4n+1){border-left-width:3px}
+.stack{flex:1;display:flex;flex-wrap:wrap-reverse;justify-content:center;align-content:flex-start;gap:2px 3px;padding:14px 8px 0;min-height:290px}
+.wall .pack{width:calc((100% - 6px)/3);height:90px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),inset 0 2px 0 rgba(255,255,255,.35),0 1px 2px rgba(10,12,16,.35)}
+.wall .pack:hover,.wall .pack:focus-visible{transform:scale(1.12);z-index:2}
+.wall .pack i{inset:12px 0 auto;font-size:36px;line-height:36px}.wall .pack .pic{height:36px;margin-inline:16px}.wall .pack .pic.wide{margin-inline:10px;top:26px}
+.wall .pack b{inset:54px 3px auto;font-size:13px;line-height:1.08;letter-spacing:-.025em}
+.wall .pack .long{font-size:12px;letter-spacing:-.045em;inset-inline:0}
+.wall .got::before{content:"✓";position:absolute;right:4px;top:4px;z-index:1;width:20px;height:20px;border-radius:50%;background:var(--hot);color:#0b0c0e;font-size:13px;font-weight:600;line-height:20px}
+.wall .lip{height:28px;padding:0 12px;font-size:14px;font-weight:600;line-height:28px;color:#0b0c0e;background:linear-gradient(#fff,#d3d7db 14%,#f1f2f4 50%,#b4bac0)}
+.tag{flex:1;margin:0 8px 20px;padding:14px 14px 12px;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 6px 6px;display:flex;flex-direction:column;gap:8px;position:relative}
+.tag h3{font-size:19px;line-height:1.15;font-weight:600;letter-spacing:-.02em}
+.tag p{font-size:15px;line-height:1.42}.tag .way{color:var(--mute);font-size:14px;margin-top:auto;padding-top:4px}
+.tag .stat{font-weight:600}
+.pick{align-self:start;background:var(--hot);font-size:13px;font-weight:600;padding:2px 8px;border-radius:3px}
+.tag .btn{width:100%;padding:0 8px}.tag .btn[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--ink)}
+.none{grid-column:1/-1;padding:56px 16px;text-align:center;background:var(--soft);border-radius:6px}.none .btn{margin-top:16px}
+.more{display:block;margin:12px auto 0}
+.fly{position:fixed;z-index:40;pointer-events:none;background:var(--c);border-radius:2px}
+#tray{position:fixed;inset:auto 0 0;z-index:30;display:grid;place-items:center;height:120px;background:var(--ink);color:#fff;font-size:22px;font-weight:600;transform:translateY(100%);transition:transform .2s}
+#tray.up{transform:none}#tray.over{background:var(--hot);color:var(--ink)}
+
+/* Basket */
+.basket{padding-block:44px 32px;border-bottom:1px solid var(--line);background:linear-gradient(#fff 0,#fff 30%,#eceef0 80%,#f6f7f8)}
+.basket .wrap{position:relative;pointer-events:none}.basket .wrap>*{pointer-events:auto}
+.basket h2{text-align:center}.basket h2+p{margin:10px auto 0;max-width:60ch;text-align:center;color:var(--mute);font-size:17px}
+#bk{display:block;width:100%;height:clamp(420px,72vh,660px);margin-top:-84px;touch-action:pan-y}
+.basket.over #bk{outline:3px dashed var(--hot);outline-offset:-14px}
+.in{min-height:44px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:-18px;position:relative}
+.chip{display:flex;align-items:center;min-height:44px;padding-left:14px;border:1px solid var(--ink);border-radius:6px;background:#fff;font-weight:500}
+.chip button,.add{border:0;background:none;min-width:44px;min-height:44px;font-size:20px;line-height:1}
+.chip button:hover{color:var(--deep)}
+.reach{min-height:44px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:18px}
+.reach>span{color:var(--mute)}
+.compare{padding-block:72px 80px}
+.compare .head{border:0;padding-top:0}.acts{display:flex;gap:10px;flex-wrap:wrap}
+.note{margin:18px 0 0;padding:16px 18px;background:#fff0eb;border-radius:6px;max-width:80ch}
+.scroll{overflow-x:auto;margin-top:22px;border-top:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid var(--line);font-size:15px}
+thead th{font-size:20px;font-weight:600;letter-spacing:-.02em}thead i{display:block;width:100%;max-width:120px;height:8px;background:var(--c);margin-bottom:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+tbody th{font-weight:500;color:var(--mute);position:sticky;left:0;background:#fff;z-index:1}
+.bar{display:flex;gap:4px;margin:6px 0 6px}.bar i{height:10px;flex:0 1 34px;background:#dfe2e6}.bar i.on{background:var(--ink)}
+.best .bar i.on{background:var(--hot)}
+
+/* Back of the box */
+dialog{width:min(560px,100% - 32px);padding:0;border:0;border-radius:8px;box-shadow:0 40px 90px rgba(0,0,0,.4);color:var(--ink)}
+dialog::backdrop{background:rgba(5,6,7,.6)}
+.dt{background:var(--c);color:var(--k);padding:26px 28px;display:flex;justify-content:space-between;gap:16px;align-items:start}
+.dt h2{font-size:34px}.dt button{border:1px solid currentColor;background:none;color:inherit;border-radius:6px;width:44px;height:44px;font-size:22px;flex:none}
+.db{padding:24px 28px 28px}.db dl{margin:18px 0 24px;display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px 14px}.db dt{color:var(--mute)}.db dd{margin:0}
+
+footer{background:var(--ink);color:#d5d8dd;padding-block:48px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px}
+footer p{max-width:68ch}footer p+p{margin-top:12px}footer .logo{color:#fff;font-size:26px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media(max-width:1180px){.aisles{grid-template-columns:repeat(3,minmax(0,1fr))}.aisles button{border-bottom:1px solid var(--line);min-height:76px}}
+@media(max-width:1000px){.wall{grid-template-columns:repeat(2,minmax(0,1fr))}.rack:nth-child(odd){border-left-width:3px}}
+@media(max-width:600px){
+ .shelf.wall{grid-template-columns:minmax(0,1fr);margin-inline:0;row-gap:16px}.shelf .rack{border-left-width:3px}.shelf .stack{min-height:0}
+ header .wrap{flex-wrap:wrap;height:auto;padding-block:10px;gap:10px 16px;justify-content:space-between}#q{order:3;flex:1 0 100%;max-width:none}html{scroll-padding-top:130px}
+ .hero{height:400px}.aisles{grid-template-columns:repeat(2,minmax(0,1fr))}.aisles button{min-height:66px;padding:10px 12px}.aisles button:last-child{grid-column:1/-1}
+ .filters fieldset,.filters>div,.filters select{width:100%}.seg label{flex:1}#best{display:grid;grid-template-columns:1fr 1fr}#best label:nth-child(2){border-right:0}#best label:nth-child(-n+2){border-bottom:1px solid var(--line)}.seg span{padding:0 6px;font-size:15px}
+ .shelf{grid-template-columns:repeat(2,minmax(0,1fr));margin-inline:-8px}.bay{height:178px}.item .pack{width:140px;height:140px}.dropshade{width:166px;margin-left:-83px}.item .pack i{inset:4px 0 auto;font-size:54px}.item .pack .pic{inset:10px 0 auto;height:52px;margin-inline:38px}.item .pack .pic.wide{margin-inline:14px;top:26px}.item .pack b{inset:70px 6px auto;font-size:16px}
+ .tag{margin-inline:4px;padding:12px 10px 10px}footer .wrap{grid-template-columns:minmax(0,1fr)}.db dl{grid-template-columns:minmax(0,1fr);gap:2px}.db dd{margin-bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body class="shut">
+<div id="doors"><p>Stack Market is opening</p><canvas aria-hidden="true"></canvas><button class="btn" id="skip">Skip entrance</button></div>
+
+<header><div class="wrap">
+  <a class="logo" href="#top">Stack Market</a>
+  <input id="q" type="search" placeholder="Search every aisle" aria-label="Search every aisle" autocomplete="off">
+  <a id="cart" href="#basket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 10h19l-2 10.5h-15zM7 10l3.5-7M17 10l-3.5-7M9 13.5v4M12 13.5v4M15 13.5v4"/></svg>Basket <b id="n">0</b></a>
+</div></header>
+
+<main id="top">
+  <section class="hero"><img id="store" alt="" hidden>
+    <div class="slab"><div><h1>Shop for software by the job you do</h1><p>Pick your aisle, fill the basket, compare what is in it.</p></div></div>
+  </section>
+  <div class="wrap">
+    <div class="aisles" id="aisles" role="group" aria-label="Aisle"></div>
+  </div>
+
+  <section class="basket" id="basket">
+    <div class="wrap"><h2>Your basket</h2><p id="btxt"></p></div>
+    <canvas id="bk" role="img" aria-label="A wire grocery basket holding the software you picked"></canvas>
+    <div class="wrap"><div class="in" id="in"></div><div class="reach" id="reach"></div></div>
+  </section>
+
+  <div class="wrap">
+    <form class="filters" id="filters">
+      <fieldset><legend>Top 5</legend><div class="seg" id="best"></div></fieldset>
+      <fieldset><legend>Your company sells to</legend><div class="seg" id="model"></div></fieldset>
+      <fieldset><legend>People at your company</legend><div class="seg" id="size"></div></fieldset>
+      <div><label class="lab" for="job">What you need</label><select id="job"></select></div>
+      <div><label class="lab" for="place">Based in</label><select id="place"></select></div>
+      <label class="check" for="free"><input type="checkbox" id="free">Has a free plan</label>
+      <div class="clear"><button type="button" class="btn" id="reset">Clear filters</button></div>
+    </form>
+    <div class="head"><div><h2 id="ttl"></h2><p id="sub" aria-live="polite"></p></div></div>
+    <section class="shelf" id="shelf" aria-label="Software on the shelf"></section>
+    <button class="btn more" id="more" hidden></button>
+  </div>
+
+  <section class="compare wrap" id="compare" hidden>
+    <div class="head"><h2>Side by side</h2><div class="acts"><button class="btn" id="copy">Copy comparison</button><button class="btn" id="empty">Empty basket</button></div></div>
+    <p class="note" id="overlap" hidden></p>
+    <div class="scroll" tabindex="0" aria-label="Comparison table"><table id="tbl"></table></div>
+  </section>
+</main>
+<footer><div class="wrap"><div><div class="logo">Stack Market</div></div>
+<div><p>Fit ratings and shelf order are editorial judgments about how each product suits companies selling to businesses or to consumers. No vendor paid to be here.</p><p>Cost levels are rough, and plans change. Confirm pricing on the vendor’s own site before you buy. Product names belong to their owners.</p><p>Most popular follows the Tranco website ranking for December 29, 2026. User and customer counts are the companies’ own claims, gathered December 30, 2026, and each counts in its own way. The popularity list skips Adobe Creative Cloud, AWS, Jira Service Management, LinkedIn Sales Navigator, monday CRM, QuickBooks and Zoho CRM, because their websites also serve other products. Bending Spoons is left out of the user ranking because its count covers many apps. Based in Israel includes companies founded there. The QuickBooks count is Intuit’s total for all its online business products.</p></div></div></footer>
+<div id="tray" aria-hidden="true">Drop it in your basket</div>
+<dialog id="dlg" aria-labelledby="dn"></dialog>
+<div class="sr" id="say" role="status"></div>
+
+<script src="tools.js"></script>
+<script src="logos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="scenes.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), byId=id=>TOOLS.find(t=>t.id===id), MAX=6;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AISLES=[['marketing','Marketing'],['sales','Sales'],['finance','Finance'],['it','IT'],['design','Design and UX'],['developers','Developers'],['operations','Operations'],['hardware','Hardware'],['all','Every aisle']];
+const S={aisle:'marketing',model:'any',size:'any',job:'',free:false,best:'any',place:'',cart:[]};
+try{const o=JSON.parse(localStorage.getItem('stack-market')||'{}');for(const k in S)if(typeof o[k]===typeof S[k]&&Array.isArray(o[k])===Array.isArray(S[k]))S[k]=o[k];S.cart=S.cart.filter(byId).slice(0,MAX);if(!AISLES.some(a=>a[0]===S.aisle))S.aisle='marketing'}catch{}
+const save=()=>{try{localStorage.setItem('stack-market',JSON.stringify(S))}catch{}};
+let q='',all=false,basket=null;
+
+// Product marks: the built-in logo, otherwise the first letter
+const glyph=t=>{
+  if(pics[t.id]?.naturalWidth)return{img:pics[t.id]};
+  return{ch:t.name[0]};
+};
+// Company images, decoded up front so the 3D basket can paint them
+const pics={};for(const k in LOGOS){pics[k]=new Image();pics[k].src=LOGOS[k]}
+const mark=t=>{if(LOGOS[t.id])return `<i class="pic${['netsuite','wix','uipath'].includes(t.id)?' wide':''}" style="background-image:url(${LOGOS[t.id]})" aria-hidden="true"></i>`;const g=glyph(t);return `<i aria-hidden="true">${g.ch}</i>`};
+const col=t=>`--c:${t.color};--k:${inkOn(t.color)}`;
+
+const rank=t=>{
+  const fit=S.model==='b2b'?t.b:S.model==='b2c'?t.c:(t.b+t.c)/2;
+  const pos=S.aisle==='all'?0:t.roles.indexOf(S.aisle);
+  return fit*10-pos*4+(S.size!=='any'?(3-t.sizes.length)*2:0);
+};
+const why=t=>S.model==='b2b'?t.whyB:S.model==='b2c'?t.whyC:t.what;
+const base=()=>TOOLS.filter(t=>S.aisle==='all'||t.roles.includes(S.aisle));
+// Top 5 lists: which figure to sort by, and how to say it
+const BEST={
+  rank:{title:n=>`Most popular ${n}`,dir:1,txt:t=>`Website ranked ${t.rank.toLocaleString('en-US')} worldwide`,sub:'by how busy each website is',few:'has its own website ranking'},
+  people:{title:n=>`${n} with the most users`,dir:-1,txt:t=>t.peopleTxt,sub:'by the number of people each company says use it',few:'publishes a user count'},
+  firms:{title:n=>`${n} with the most customers`,dir:-1,txt:t=>t.firmsTxt,sub:'by the number of businesses each company says it serves',few:'publishes a customer count'}};
+if(!BEST[S.best])S.best='any';
+function found(){
+  const w=q.trim().toLowerCase(), from=w?TOOLS:base();
+  return from.filter(t=>(S.model==='any'||(S.model==='b2b'?t.b:t.c)>1)&&(S.size==='any'||t.sizes.includes(S.size))&&(!S.job||t.jobs.includes(S.job))&&(!S.free||t.entry==='F')&&(!S.place||t.place.includes(S.place))
+    &&(!w||[t.name,t.what,t.jobs.join(' '),t.roles.join(' '),t.where].join(' ').toLowerCase().includes(w))).sort((a,b)=>rank(b)-rank(a)).filter(t=>S.best==='any'||t[S.best]>0).sort((a,b)=>S.best==='any'?0:(a[S.best]-b[S.best])*BEST[S.best].dir).slice(0,S.best==='any'?undefined:5);
+}
+const seg=(id,opts)=>$(id).innerHTML=opts.map(([v,l])=>`<label><input type="radio" name="${id}" id="${id}-${v}" value="${v}" ${S[id]===v?'checked':''}><span>${l}</span></label>`).join('');
+
+function controls(){
+  $('aisles').innerHTML=AISLES.map(([k,l])=>`<button data-a="${k}" aria-pressed="${S.aisle===k}">${l}<small>${(n=>n+(n===1?' tool':' tools'))(TOOLS.filter(t=>k==='all'||t.roles.includes(k)).length)}</small></button>`).join('');
+  seg('best',[['any','Off'],['rank','Most popular'],['people','Most users'],['firms','Most customers']]);
+  seg('model',[['any','Either'],['b2b','B2B'],['b2c','B2C']]);seg('size',[['any','Any'],['s','1–50'],['m','51–500'],['l','500+']]);
+  const jobs=[...new Set(base().flatMap(t=>t.jobs))].sort();if(!jobs.includes(S.job))S.job='';
+  $('job').innerHTML='<option value="">Anything in this aisle</option>'+jobs.map(j=>`<option ${j===S.job?'selected':''}>${j}</option>`).join('');$('free').checked=S.free;
+  if(!PLACE[S.place])S.place='';$('place').innerHTML='<option value="">Anywhere</option>'+Object.entries(PLACE).map(([k,l])=>`<option value="${k}" ${k===S.place?'selected':''}>${l}</option>`).join('');
+}
+// Every aisle: shelf sections side by side, boxes shared evenly between an aisle's sections
+function wall(L){
+  // Stack height that leaves no gap in the last row of four sections
+  const n=AISLES.map(([k])=>L.filter(t=>t.roles[0]===k).length), HIGH=[11,10,9,12].find(h=>n.reduce((s,c)=>s+Math.ceil(c/h),0)%4===0)||11;
+  return AISLES.slice(0,-1).map(([k,l])=>{
+    const G=L.filter(t=>t.roles[0]===k),bays=[];
+    for(let n=Math.ceil(G.length/HIGH),i=0;n;n--){const c=Math.ceil((G.length-i)/n);bays.push(G.slice(i,i+c));i+=c}
+    return bays.map(b=>`<section class="rack" aria-label="${l}"><div class="stack">${b.map(t=>`<button class="pack${S.cart.includes(t.id)?' got':''}" style="${col(t)}" draggable="true" data-open="${t.id}" title="${t.name}: ${t.what}" aria-label="About ${t.name}">${mark(t)}<b${/\S{14}/.test(t.name)?' class="long"':''}>${t.name}</b></button>`).join('')}</div><div class="lip">${l}</div></section>`).join('');
+  }).join('');
+}
+function shelf(){
+  const L=found(), W=S.aisle==='all'&&!q.trim()&&S.best==='any'&&L.length>15, show=all||W?L:L.slice(0,15), name=AISLES.find(a=>a[0]===S.aisle)[1], m=S.model==='any'?'':S.model.toUpperCase()+' ',B=BEST[S.best];
+  $('ttl').textContent=q.trim()?'Search results':S.aisle==='all'?`${m?m+'picks from e':'E'}very aisle`:`${name==='Developers'?'Developer':name} tools${m?' for '+m+'companies':''}`;
+  $('sub').textContent=`${L.length} ${L.length===1?'tool':'tools'} on the shelf`+(S.model==='any'?'. Choose B2B or B2C to see which suit you best.':L.length>1?', best fit first.':'.');
+  if(B){
+    const n=name==='Developers'?'developer':name==='IT'?'IT':name==='Design and UX'?'design and UX':name.toLowerCase();
+    if(!q.trim())$('ttl').textContent=(x=>x[0].toUpperCase()+x.slice(1))(B.title(`${m}${S.aisle==='all'?'':n+' '}tools`));
+    $('sub').textContent=L.length>4?`Top 5 ${B.sub}.`:L.length?`Only ${L.length} ${L.length===1?'tool':'tools'} here ${L.length===1?B.few:B.few.replace('publishes','publish').replace('has its','have their')}. Ranked ${B.sub}.`:`No tool here ${B.few}.`;
+  }
+  if(S.place&&!q.trim())$('ttl').textContent+=S.place==='i'?' from Israel':` in ${PLACE[S.place].replace(/^(?=.* Area$)/i,'the ')}`;
+  $('shelf').classList.toggle('wall',W);
+  if(W)$('sub').textContent=`${L.length} tools on the shelf. Select a box to read about it, or drag it into your basket.`;
+  $('shelf').innerHTML=W?wall(L):show.map((t,i)=>`<article class="item" style="${col(t)}"><div class="bay"><div class="dropshade"></div><button class="pack" draggable="true" data-open="${t.id}" aria-label="About ${t.name}">${mark(t)}<b>${t.name}</b><span>${t.jobs[0]}</span></button></div><div class="lip"></div>
+<div class="tag">${B?`<div class="pick">No. ${i+1}</div>`:i<3&&L.length>3&&S.model!=='any'&&!q.trim()?'<div class="pick">Top pick</div>':''}<h3>${t.name}</h3>${B?`<p class="stat">${B.txt(t)}</p>`:''}<p>${why(t)}</p><p class="way">${ENTRY[t.entry]}, ${COST[t.cost].toLowerCase()} cost${t.where?'<br>'+t.where:''}</p><button class="btn" data-add="${t.id}" aria-pressed="${S.cart.includes(t.id)}">${S.cart.includes(t.id)?'In basket':'Add to basket'}</button></div></article>`).join('')
+  ||'<div class="none"><h3>Nothing on this shelf matches</h3><p>Try a different filter, or clear them all.</p><button class="btn" data-clear>Clear filters</button></div>';
+  $('more').hidden=show.length===L.length;$('more').textContent=`Show ${L.length-show.length} more`;
+}
+const bars=(n,best)=>`<div class="${best?'best':''}"><div class="bar" role="img" aria-label="${n} out of 3">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div></div>`;
+const span=t=>{const z=[...t.sizes];return z.length===3?'Any size':z[0]==='s'?'Up to 500':z.length===2?'Over 50':SIZE[z[0]]};
+const ROWS=[['What it does',t=>t.what],['Fit for B2B',t=>bars(t.b,S.model==='b2b')+t.whyB,t=>t.b+' of 3. '+t.whyB],['Fit for B2C',t=>bars(t.c,S.model==='b2c')+t.whyC,t=>t.c+' of 3. '+t.whyC],['Who uses it',t=>[t.peopleTxt,t.firmsTxt].filter(Boolean).join(', ')||'No count published'],['Cost level',t=>COST[t.cost]],['Way in',t=>ENTRY[t.entry]],['People at company',span],['Time to set up',t=>SETUP[t.setup]],['Watch for',t=>t.watch],['Based in',t=>t.where||'Not listed'],['Website',t=>`<a href="https://${t.site}" target="_blank" rel="noopener">${t.site}</a>`,t=>t.site]];
+function cart(){
+  const C=S.cart.map(byId);$('n').textContent=C.length;
+  $('btxt').textContent=C.length?`${C.length} of ${MAX} spaces used.`:`It is empty. Drag boxes in, or add from the shelf. It holds ${MAX}.`;
+  $('in').innerHTML=C.map(t=>`<div class="chip">${t.name}<button data-drop="${t.id}" aria-label="Take ${t.name} out">×</button></div>`).join('');
+  const near=found().filter(t=>!S.cart.includes(t.id)).slice(0,C.length?4:3), room=MAX-C.length;
+  const go=C.length?'<button class="btn main" data-compare>Compare side by side</button>':'';
+  $('reach').innerHTML=!near.length||!room?go:C.length?go+`<span>Within reach</span>`+near.map(t=>`<button class="btn" draggable="true" data-add="${t.id}" data-id="${t.id}">Add ${t.name}</button>`).join(''):`<button class="btn main" data-fill="${near.map(t=>t.id)}">Start with ${near.map(t=>t.name).join(', ').replace(/, ([^,]*)$/,' and $1')}</button>`;
+  $('compare').hidden=!C.length;
+  if(C.length){
+    $('tbl').style.minWidth=130+C.length*190+'px';
+    $('tbl').innerHTML=`<colgroup><col style="width:130px">${C.map(()=>'<col>').join('')}</colgroup><thead><tr><td></td>${C.map(t=>`<th scope="col" style="${col(t)}"><i></i>${t.name}</th>`).join('')}</tr></thead><tbody>${ROWS.map(([l,f])=>`<tr><th scope="row">${l}</th>${C.map(t=>`<td>${f(t)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+    const both={},list=a=>a.join(', ').replace(/, ([^,]*)$/,' and $1');
+    for(const j of new Set(C.flatMap(t=>t.jobs))){const n=C.filter(t=>t.jobs.includes(j)).map(t=>t.name);if(n.length>1)(both[list(n)]??=[]).push(/^[A-Z]{2}/.test(j)?j:j==='Payroll and HR'?'payroll':j.toLowerCase())}
+    const same=Object.entries(both);
+    $('overlap').hidden=!same.length;
+    $('overlap').textContent=same.map(([n,j])=>`${n} overlap on ${j.join(', plus ')}.`).join(' ')+' You may only need one for each job.';
+  }
+  basket?.set(S.cart);save();
+}
+const draw=()=>{controls();shelf();cart()};
+
+function put(id,from){
+  if(S.cart.includes(id))return true;
+  if(S.cart.length>=MAX){$('say').textContent='Your basket is full';$('btxt').textContent=`The basket holds ${MAX}. Take one out to make room.`;$('basket').scrollIntoView();return false}
+  S.cart.push(id);const t=byId(id);$('say').textContent=t.name+' added to basket';
+  const c=$('cart');
+  if(from&&!calm){
+    const a=from.getBoundingClientRect(),b=c.getBoundingClientRect(),f=document.createElement('div');f.className='fly';f.style.cssText=`${col(t)};left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;document.body.append(f);
+    const x=b.left+20-a.left-a.width/2,y=b.top+22-a.top-a.height/2;
+    f.animate([{transform:'none'},{transform:`translate(${x*.45}px,${Math.min(y*.5,-40)-40}px) scale(.6) rotate(-10deg)`,offset:.5},{transform:`translate(${x}px,${y}px) scale(.08) rotate(14deg)`}],{duration:620,easing:'ease-in-out'}).onfinish=()=>{f.remove();c.classList.add('bump');setTimeout(()=>c.classList.remove('bump'),400)};
+  }
+  mark2(id);cart();return true;
+}
+const take=id=>{S.cart=S.cart.filter(x=>x!==id);$('say').textContent=byId(id).name+' taken out';mark2(id);cart()};
+const mark2=id=>{const b=$('shelf').querySelector(`[data-add="${id}"]`),y=S.cart.includes(id);if(b){b.setAttribute('aria-pressed',y);b.textContent=y?'In basket':'Add to basket'}$('shelf').querySelector(`.rack [data-open="${id}"]`)?.classList.toggle('got',y)};
+const clear=()=>{Object.assign(S,{model:'any',size:'any',job:'',free:false,best:'any',place:''});q=$('q').value='';all=false;draw()};
+
+function open(id){
+  const t=byId(id),d=$('dlg'),y=S.cart.includes(id);d.style.cssText=col(t);
+  d.innerHTML=`<div class="dt"><h2 id="dn">${t.name}</h2><button data-close aria-label="Close">×</button></div><div class="db"><p>${t.what}.</p><dl><dt>If you sell B2B</dt><dd>${t.whyB}</dd><dt>If you sell B2C</dt><dd>${t.whyC}</dd><dt>Watch for</dt><dd>${t.watch}</dd><dt>Cost level</dt><dd>${COST[t.cost]}. ${ENTRY[t.entry]}.</dd><dt>Time to set up</dt><dd>${SETUP[t.setup]}</dd><dt>Website</dt><dd><a href="https://${t.site}" target="_blank" rel="noopener">${t.site}</a></dd></dl><button class="btn main" data-tog="${id}">${y?'Take out of basket':'Add to basket'}</button></div>`;d.showModal();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(e.target===$('dlg'))return $('dlg').close();if(!b)return;const d=b.dataset;
+  if(d.a){S.aisle=d.a;S.job='';q=$('q').value='';all=false;draw();$('aisles').querySelector(`[data-a="${d.a}"]`).focus({preventScroll:true})}
+  else if(d.add)S.cart.includes(d.add)?take(d.add):put(d.add,b.closest('.item')?.querySelector('.pack'));
+  else if(d.open){b.focus({preventScroll:true});open(d.open)}
+  else if(d.drop)take(d.drop);
+  else if(d.fill)d.fill.split(',').forEach(i=>put(i));
+  else if('compare' in d)$('compare').scrollIntoView();
+  else if('close' in d)$('dlg').close();
+  else if(d.tog){$('dlg').close();S.cart.includes(d.tog)?take(d.tog):put(d.tog,$('shelf').querySelector(`[data-open="${d.tog}"]`))}
+  else if('clear' in d)clear();
+});
+$('reset').onclick=clear;$('more').onclick=()=>{all=true;shelf()};
+$('empty').onclick=()=>{const o=S.cart;S.cart=[];o.forEach(mark2);cart();$('basket').scrollIntoView()};
+$('filters').onsubmit=e=>e.preventDefault();
+$('filters').onchange=e=>{const t=e.target;if(t.name)S[t.name]=t.value;else if(t.id==='job'||t.id==='place')S[t.id]=t.value;else S.free=t.checked;all=false;shelf();cart()};
+$('q').oninput=()=>{q=$('q').value;all=false;shelf();cart()};
+$('q').onkeydown=e=>{if(e.key==='Enter')$('ttl').scrollIntoView({block:'center'})};
+$('copy').onclick=async()=>{const C=S.cart.map(byId),x=[['',...C.map(t=>t.name)],...ROWS.map(([l,f,p])=>[l,...C.map(p||f)])].map(r=>r.join('\t')).join('\n');try{await navigator.clipboard.writeText(x);$('copy').textContent='Copied'}catch{$('copy').textContent='Copy was blocked'}setTimeout(()=>$('copy').textContent='Copy comparison',1800)};
+
+// Drag a box into the basket
+document.addEventListener('dragstart',e=>{const b=e.target.closest?.('[data-open],[data-id]');if(!b)return;e.dataTransfer.setData('text/plain',b.dataset.open||b.dataset.id);e.dataTransfer.effectAllowed='copy';const r=$('bk').getBoundingClientRect();if(r.top>innerHeight-160||r.bottom<200)$('tray').classList.add('up')});
+document.addEventListener('dragend',()=>{$('tray').className='';$('basket').classList.remove('over')});
+for(const z of [$('tray'),$('basket')]){
+  z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('over')});
+  z.addEventListener('dragleave',e=>{if(!z.contains(e.relatedTarget))z.classList.remove('over')});
+  z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('over');const id=e.dataTransfer.getData('text/plain');if(byId(id))put(id)});
+}
+draw();
+
+// Entrance: doors open, walk through, fade to the store
+let stop=null;
+function enter(){
+  const D=$('doors'),cv=document.createElement('canvas');let sc,raf=0,done=false;
+  D.querySelector('canvas').replaceWith(cv);D.hidden=false;D.style.cssText='';document.body.classList.add('shut');
+  const finish=()=>{if(done)return;done=true;cancelAnimationFrame(raf);removeEventListener('resize',fit);D.hidden=true;document.body.classList.remove('shut');sc?.end();stop=null};
+  const fit=()=>{sc.size(innerWidth,innerHeight)};
+  stop=finish;
+  try{
+    sc=DoorScene(cv);const h=document.querySelector('.hero');
+    $('store').src=sc.still(Math.max(900,h.clientWidth),Math.round(Math.max(900,h.clientWidth)*h.clientHeight/h.clientWidth));$('store').hidden=false;
+    if(calm)return finish();
+    fit();addEventListener('resize',fit);sc.seek(0);D.querySelector('p').hidden=true;
+    let t=0,last=performance.now();
+    const step=now=>{t+=Math.min(.12,(now-last)/1000);last=now;sc.seek(Math.min(t,sc.length));
+      D.style.setProperty('--white',ease(3.7,4.7,t));D.style.opacity=1-ease(4.7,5.6,t);
+      if(t>4.7)D.style.pointerEvents='none';if(t>5.6)finish();else raf=requestAnimationFrame(step)};
+    raf=requestAnimationFrame(step);setTimeout(finish,11000);
+  }catch(err){console.warn('Entrance skipped:',err);finish()}
+}
+$('skip').onclick=()=>stop?.();
+addEventListener('keydown',e=>{if(e.key==='Escape')stop?.()});
+const start=()=>{
+  enter();
+  try{basket=BasketScene($('bk'),glyph);basket.set(S.cart)}catch(err){console.warn('3D basket unavailable:',err);$('bk').hidden=true}
+};
+Promise.race([Promise.all([...Object.values(pics).map(p=>p.decode().catch(()=>{})),document.fonts.load('600 40px Geist')]),new Promise(r=>setTimeout(r,1500))]).then(start,start);
+}
+</script>
+</body>
+</html>
