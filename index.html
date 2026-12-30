@@ -365,7 +365,7 @@ function enter(){
   const fit=()=>{sc.size(innerWidth,innerHeight)};
   stop=finish;
   try{
-    sc=DoorScene(cv,glyph);const h=document.querySelector('.hero');
+    sc=DoorScene(cv);const h=document.querySelector('.hero');
     $('store').src=sc.still(Math.max(900,h.clientWidth),Math.round(Math.max(900,h.clientWidth)*h.clientHeight/h.clientWidth));$('store').hidden=false;
     if(calm)return finish();
     fit();addEventListener('resize',fit);sc.seek(0);D.querySelector('p').hidden=true;
